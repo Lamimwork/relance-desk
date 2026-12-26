@@ -78,4 +78,20 @@ atom = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>Blog</title><entry><
 n = news.arruma(news.le_feed(atom))
 assert n[0]["url"] == "https://b.org/p" and n[0]["ts"] == news.segundos("Fri, 25 Dec 2026 10:00:00 GMT")
 assert news.arruma([{"title": "No date"}])[0]["ts"] is None
+
+import sys, tempfile
+from pathlib import Path
+with tempfile.TemporaryDirectory() as d:
+    p, w = Path(d) / "p.html", Path(d) / "w.txt"
+    p.write_text("file")
+    w.write_text("one")
+    s.PROTETOR = p
+    s.CFG["screensaver"] = {"watch": [str(w)], "command": [sys.executable, "-c", f"print(open({str(w)!r}).read())"]}
+    v = s.versao_protetor()
+    assert s.pagina_protetor().strip() == "one" and s.versao_protetor() == v
+    w.write_text("two, longer")
+    s.os.utime(w, (1, 1))
+    assert s.versao_protetor() != v and s.pagina_protetor().strip() == "two, longer"
+    w.unlink()
+    assert s.pagina_protetor() == "file"  # the command failed
 print("ok")

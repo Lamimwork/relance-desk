@@ -83,10 +83,15 @@ def baixa(url):
         return le_feed(r.read(5_000_000))
 
 
-def roda(comando):
+def saida(comando):
+    """What a command of yours prints, as text."""
     r = subprocess.run(comando, stdin=subprocess.DEVNULL, capture_output=True, timeout=120, check=True,
                        creationflags=subprocess.CREATE_NO_WINDOW, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-    return json.loads(r.stdout.decode("utf-8"))
+    return r.stdout.decode("utf-8")
+
+
+def roda(comando):
+    return json.loads(saida(comando))
 
 
 class Noticias:

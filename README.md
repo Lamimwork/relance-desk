@@ -63,7 +63,7 @@ They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Re
 - **`calendars`**: an iCal address. It is usually secret, so it goes in an environment variable and `env` holds only the variable's name. Events whose links start with `open_links` open on tap; the categories in `quiet` show in gray.
 - **`news`**: each source is a list of RSS or Atom `feeds`, a `command`, or both, read again `every` so many minutes (30 if you leave it out). This is the part to make your own: the command can be anything that prints a JSON list such as `[{"title": "…", "url": "https://…", "source": "…", "time": "2026-01-19T10:00:00Z"}]`. Only `title` is required, so it works just as well for deploys, tickets or the weather.
 - **`side`**: what the card on the right shows, in order, and how many seconds each page stays. Leave `day` or `news` out of `show` to hide it. While there is news, an empty day is skipped.
-- **`screensaver`**: any HTML file that works on its own. The panorama of [visual-department](https://github.com/Lamimwork/visual-department) gets small adjustments for a phone screen.
+- **`screensaver`**: any HTML file that works on its own. The panorama of [visual-department](https://github.com/Lamimwork/visual-department) gets small adjustments for a phone screen. To show data that changes, add a `command` that prints the page and, in `watch`, the files it depends on: `"command": ["C:/Python312/python.exe", "C:/Users/you/map.py"], "watch": ["C:/Users/you/notes/todo.md"]`. It runs again when one of them changes or the day turns, and a screensaver already open swaps by itself. If the command fails, the file in `page` shows.
 - **`port`**: if you change it, change it in `hook.sh` and `install.ps1` too.
 
 ## Privacy and security
@@ -71,7 +71,7 @@ They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Re
 - The page and its data travel over plain HTTP on your local network. Use it only on a Wi-Fi you trust.
 - Access needs the key, which is part of the address in the QR code. Whoever has the address can see the panel, control the media and open the listed items. To change it, delete `key` from the settings and restart.
 - The hooks send events to the server on the same computer. It uses the title, folder, state and tool name, and does not keep what was said.
-- The computer fetches the feeds and runs the commands in `news`. A command runs with your user, so only put there what you trust.
+- The computer fetches the feeds and runs the commands in `news` and `screensaver`. A command runs with your user, so only put there what you trust.
 - When you tap a video, its title and channel are searched on YouTube, and the player is YouTube's own.
 
 ## What may break

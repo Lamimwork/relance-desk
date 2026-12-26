@@ -381,8 +381,41 @@ AJUSTES = [
 ]
 
 
+MONTADA = {"versao": None, "texto": ""}  # the last page the command printed
+MONTA = threading.Lock()
+
+
+def versao_protetor():
+    """Changes when the page or a watched file changes, and when the day turns."""
+    v = [time.strftime("%Y-%m-%d")]
+    for arq in [PROTETOR, *CFG["screensaver"].get("watch", [])]:
+        try:
+            v.append(str(os.stat(arq).st_mtime_ns))
+        except OSError:  # being replaced, or gone
+            v.append("-")
+    return " ".join(v)
+
+
+def texto_protetor():
+    comando = CFG["screensaver"].get("command")
+    if comando:
+        with MONTA:
+            v = versao_protetor()
+            if v != MONTADA["versao"]:
+                try:
+                    texto = news.saida(comando)
+                    if not texto.strip():
+                        raise ValueError("printed nothing")
+                    MONTADA.update(versao=v, texto=texto)
+                except Exception as e:  # without the command, the page as it is in the file
+                    print("screensaver:", type(e).__name__, file=sys.stderr)
+                    return PROTETOR.read_text(encoding="utf-8")
+            return MONTADA["texto"]
+    return PROTETOR.read_text(encoding="utf-8")
+
+
 def pagina_protetor():
-    t = PROTETOR.read_text(encoding="utf-8")
+    t = texto_protetor()
     if "PANORAMA_PROTETOR" not in t:
         return t
     for de, para in AJUSTES:
@@ -471,6 +504,7 @@ class Pedido(BaseHTTPRequestHandler):
             return self.responde({"claude": SESSOES.lista(), "midia": MIDIA.agora(), "dia": DIA.estado(),
                                   "noticias": NOTICIAS.estado(), "lado": LADO,
                                   "pagina": PROTETOR.is_file() and (CFG["screensaver"].get("name") or PROTETOR.stem),
+                                  "protetor": versao_protetor(),
                                   "versao": (AQUI / "web/index.html").stat().st_mtime_ns // 10**6})
         if u.path == "/cover" and MIDIA.capa:
             tipo = "image/png" if MIDIA.capa[:4] == b"\x89PNG" else "image/jpeg"

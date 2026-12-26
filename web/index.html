@@ -207,7 +207,7 @@ async function busca(){
  if(ligado){const agora=Object.fromEntries(E.claude.map(s=>[s.id,s.estado]));
   if(antes)chama(antes);
   antes=agora}
- pinta();sincroniza();
+ pinta();sincroniza();confereTela();
 }
 (async function ciclo(){await busca();setTimeout(ciclo,1000)})();
 
@@ -275,9 +275,16 @@ function desenha(t){quadro=requestAnimationFrame(desenha);if(t-ult<33)return;ult
    g.beginPath();g.arc(cx+x*Math.cos(gi)-y*Math.sin(gi),cy+x*Math.sin(gi)+y*Math.cos(gi),k?3*(1-k/18):5,0,7);g.fill()}});
  if(t>muda){muda=t+40000;$('#info').style.left=35+Math.random()*30+'%';$('#info').style.top=35+Math.random()*30+'%'}}
 function dorme(){motivo=null;const p=$('#protetor'),pan=pref.tipo==='pagina'&&E.pagina&&ligado;p.hidden=false;tela.hidden=$('#info').hidden=!!pan;
- if(pan){const f=document.createElement('iframe');f.src='/screensaver?screensaver=1';p.prepend(f)}
+ if(pan)poeTela();
  else{mede();muda=0;cancelAnimationFrame(quadro);quadro=requestAnimationFrame(desenha)}}
-function acorda(){toque=Date.now();$('#protetor').hidden=true;cancelAnimationFrame(quadro);$('#protetor iframe')?.remove()}
+let telaV,mudou=0; // version of the page on screen; when a different one was first seen
+function poeTela(){const p=$('#protetor'),velha=p.querySelector('iframe'),f=document.createElement('iframe');telaV=E.protetor;mudou=0;
+ f.onload=()=>velha?.remove();f.src='/screensaver?screensaver=1';p.prepend(f)} // the old one stays in front until the new one loads
+let vista;
+function confereTela(){ // the page changed: swaps it after 15 s with no other change, so that a series of edits counts as one
+ if($('#protetor').hidden||!$('#protetor iframe')||!ligado||E.protetor===telaV){mudou=0;return}
+ if(!mudou||E.protetor!==vista){mudou=Date.now();vista=E.protetor}else if(Date.now()-mudou>15e3)poeTela()}
+function acorda(){toque=Date.now();$('#protetor').hidden=true;cancelAnimationFrame(quadro);$('#protetor').querySelectorAll('iframe').forEach(f=>f.remove())}
 $('#toque').onclick=acorda;addEventListener('pointerdown',()=>toque=Date.now());
 $('#bProt').onclick=dorme;
 $('#bCheia').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
