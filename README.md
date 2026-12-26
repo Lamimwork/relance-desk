@@ -6,6 +6,8 @@ Your phone, on a stand next to the computer, as a small touch screen for Claude 
 
 A personal project, made for one desk (Windows, VS Code and an Android phone). It has no cloud and no account: a small Python server on the computer and one HTML page on the phone.
 
+It is one piece of a project about visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. This piece is the panel on the desk, with what needs you right now. The other two, the campus and the panorama, are in [visual-department](https://github.com/Lamimwork/visual-department#one-project-three-pieces), which also says how the three fit together.
+
 ## What it does
 
 - **Conversations.** Lists the open Claude Code conversations by title: working, finished, needs you, stopped with an error. Tap one and it opens in VS Code.
