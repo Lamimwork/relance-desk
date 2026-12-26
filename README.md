@@ -1,4 +1,4 @@
-# Relance Desk
+# A Glance at my Desk
 
 Your phone, on a stand next to the computer, as a small touch screen for Claude Code: what each conversation is doing, where to go next, the music that is playing and, when nobody touches it, a screensaver.
 
@@ -6,7 +6,7 @@ Your phone, on a stand next to the computer, as a small touch screen for Claude 
 
 A personal project, made for one desk (Windows, VS Code and an Android phone). It has no cloud and no account: a small Python server on the computer and one HTML page on the phone.
 
-It is one piece of [Relance](https://github.com/Lamimwork/relance), a project about visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. This piece is the panel on the desk, with what needs you right now. The other two, Relance Campus and Relance Panorama, are in [that repository](https://github.com/Lamimwork/relance#one-project-three-pieces), which also says how the three fit together.
+It is one piece of [Relance](https://github.com/Lamimwork/relance), a project about visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. This piece is the panel on the desk, with what needs you right now. The other two, A Glance at Earth and A Glance from Orbit, are in [that repository](https://github.com/Lamimwork/relance#one-project-three-pieces), which also says how the three fit together.
 
 ## What it does
 
@@ -65,7 +65,7 @@ They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Re
 - **`calendars`**: an iCal address. It is usually secret, so it goes in an environment variable and `env` holds only the variable's name. Events whose links start with `open_links` open on tap; the categories in `quiet` show in gray.
 - **`news`**: each source is a list of RSS or Atom `feeds`, a `command`, or both, read again `every` so many minutes (30 if you leave it out). This is the part to make your own: the command can be anything that prints a JSON list such as `[{"title": "…", "url": "https://…", "source": "…", "time": "2026-01-19T10:00:00Z"}]`. Only `title` is required, so it works just as well for deploys, tickets or the weather.
 - **`side`**: what the card on the right shows, in order, and how many seconds each page stays. Leave `day` or `news` out of `show` to hide it. While there is news, an empty day is skipped.
-- **`screensaver`**: any HTML file that works on its own. The Relance Panorama, from [relance](https://github.com/Lamimwork/relance), gets small adjustments for a phone screen. To show data that changes, add a `command` that prints the page and, in `watch`, the files it depends on: `"command": ["C:/Python312/python.exe", "C:/Users/you/map.py"], "watch": ["C:/Users/you/notes/todo.md"]`. It runs again when one of them changes or the day turns, and a screensaver already open swaps by itself. If the command fails, the file in `page` shows.
+- **`screensaver`**: any HTML file that works on its own. A Glance from Orbit, the panorama of [relance](https://github.com/Lamimwork/relance), gets small adjustments for a phone screen. To show data that changes, add a `command` that prints the page and, in `watch`, the files it depends on: `"command": ["C:/Python312/python.exe", "C:/Users/you/map.py"], "watch": ["C:/Users/you/notes/todo.md"]`. It runs again when one of them changes or the day turns, and a screensaver already open swaps by itself. If the command fails, the file in `page` shows.
 - **`port`**: if you change it, change it in `hook.sh` and `install.ps1` too.
 
 ## Privacy and security

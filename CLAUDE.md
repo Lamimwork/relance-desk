@@ -1,6 +1,6 @@
 # CLAUDE.md — relance-desk
 
-Relance Desk is the panel on the desk of Relance, a project about visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. Relance Campus and Relance Panorama are in [relance](https://github.com/Lamimwork/relance); what each piece is for is in its README, under "One project, three pieces", and nowhere else.
+A Glance at my Desk (Desk, for short) is the panel on the desk of Relance, a project about visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. The other two pieces, A Glance at Earth and A Glance from Orbit, are in [relance](https://github.com/Lamimwork/relance); what each piece is for is in its README, under "One project, three pieces", and nowhere else.
 
 - **Names that stay**: the piece used to be called Desk Companion. The folder `%LOCALAPPDATA%\DeskCompanion`, the startup shortcut `Desk Companion.lnk` and the `X-Companion` header keep that name, because an installed copy looks for them. Do not rename them without a migration.
 
