@@ -1,6 +1,8 @@
-# CLAUDE.md — desk-companion
+# CLAUDE.md — relance-desk
 
-The panel on the desk of a project about visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. The other pieces are in [visual-department](https://github.com/Lamimwork/visual-department); what each piece is for is in its README, under "One project, three pieces", and nowhere else.
+Relance Desk is the panel on the desk of Relance, a project about visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. Relance Campus and Relance Panorama are in [relance](https://github.com/Lamimwork/relance); what each piece is for is in its README, under "One project, three pieces", and nowhere else.
+
+- **Names that stay**: the piece used to be called Desk Companion. The folder `%LOCALAPPDATA%\DeskCompanion`, the startup shortcut `Desk Companion.lnk` and the `X-Companion` header keep that name, because an installed copy looks for them. Do not rename them without a migration.
 
 - **Language**: texts, comments, docs and commit messages are in English. Names in the code are in Portuguese and stay that way; do not rename them. Reply to the maintainer in Brazilian Portuguese.
 - **Two languages, one code**: the texts are written in English. `lang.py` holds the Portuguese of the server's texts, and the `PT` table in `web/index.html` holds the page's. New text gets its Portuguese entry in the same change.
