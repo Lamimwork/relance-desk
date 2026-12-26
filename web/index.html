@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0c0f"><title>Desk Companion</title>
+<style>
+:root{--fundo:#0b0c0f;--placa:#16181d;--linha:#262a32;--txt:#eceef2;--fraco:#8d94a1;
+ --trabalhando:#6ea8fe;--precisa:#ffb547;--terminou:#5fd38d;--fundo2:#a78bfa;--erro:#ff6b6b}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:var(--fundo);color:var(--txt);font:16px/1.35 system-ui,Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+[hidden]{display:none!important}
+#painel{height:100%;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr;gap:8px 12px;
+ padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{grid-column:1/-1;display:flex;align-items:center;gap:4px}
+#hora{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:8px}
+#data{font-size:14px;color:var(--fraco);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{width:44px;height:36px;border-radius:12px;color:var(--fraco);display:grid;place-items:center}
+header button:active{background:var(--placa)}
+section{background:var(--placa);border-radius:20px;padding:16px;min-height:0;min-width:0}
+#claude{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+#frase{font-size:22px;line-height:1.25;font-weight:600;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s{flex:none;display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--linha)}
+.s i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.s.trabalhando i{animation:pulsa 1.6s ease-in-out infinite}
+.s div{flex:1;min-width:0}.s b,.s small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s small,.s time{color:var(--fraco);font-size:14px}
+.s.precisa{background:#ffb5471f;border:1px solid #ffb54766;border-radius:14px;padding:12px}
+.s{cursor:pointer}.s:active,.s.abrindo{background:var(--linha)}
+@keyframes pulsa{50%{opacity:.3}}
+#lado{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+#dia{flex:1;overflow-y:auto;padding:12px 16px}#dia::-webkit-scrollbar,#claude::-webkit-scrollbar{display:none}
+#dia h2{font-size:13px;font-weight:600;color:var(--fraco);margin:12px 0 4px}#dia h2:first-child{margin-top:0}
+.d{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:7px 8px;margin:0 -8px;border-radius:10px}
+.d time{color:var(--fraco);font-size:13px;line-height:21px}.d div{min-width:0}
+.d b{font-weight:500;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.d small{color:var(--fraco);font-size:13px}.d.leve b{color:var(--fraco)}.d.atrasado time{color:var(--precisa)}
+.d.abre{cursor:pointer}.d.abre:active,.d.abrindo{background:var(--linha)}.nada{color:var(--fraco);font-size:14px}
+#musica{flex:none;display:flex;flex-direction:column;gap:8px;padding:12px 16px}
+#faixa{display:flex;gap:14px;align-items:center;min-width:0}
+#capa{width:60px;aspect-ratio:1;border-radius:12px;object-fit:cover;background:var(--linha);flex:none}
+#faixa div{min-width:0}#titulo{font-size:16px;font-weight:600;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#artista{font-size:14px;color:var(--fraco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#barra{height:4px;border-radius:2px;background:var(--linha);overflow:hidden}#barra i{display:block;height:100%;width:0;background:var(--txt)}
+#botoes{display:flex;justify-content:space-between;align-items:center}
+#botoes button{width:48px;height:44px;border-radius:50%;display:grid;place-items:center}
+#botoes button:active{background:var(--linha)}#botoes button:disabled{opacity:.25}
+#botoes #alterna{width:48px;height:48px;background:var(--txt);color:var(--fundo)}
+svg{width:26px;height:26px;fill:currentColor}header svg{width:20px;height:20px}
+#protetor{position:fixed;inset:0;background:#000;z-index:5}
+#protetor canvas,#protetor iframe,#toque{position:absolute;inset:0;width:100%;height:100%;border:0}
+#info{position:absolute;text-align:center;color:#c9ced8;transition:left 4s ease,top 4s ease;transform:translate(-50%,-50%);width:max-content;max-width:80vw}
+#info b{display:block;font-size:min(20vh,18vw);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+#info span{display:block;color:#7d8491;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#faixa.toca{cursor:pointer}#dicaV{color:var(--fraco);font-size:12px}
+#cinema{position:fixed;inset:0;background:#000;z-index:4}
+#cinema iframe,#toqueV{position:absolute;inset:0;width:100%;height:100%;border:0}
+#cinema button{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;background:#000a;display:grid;place-items:center;transition:opacity .4s}
+#cinema.quieto button{opacity:.0}
+#chamado{position:absolute;left:12px;top:12px;max-width:70vw;padding:14px 18px;border-radius:14px;background:#16181df2;border:1px solid var(--linha);font-weight:600;cursor:pointer}#chamado:active{background:var(--linha)}
+dialog{margin:auto;background:var(--placa);color:var(--txt);border:1px solid var(--linha);border-radius:20px;padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:#000a}
+dialog label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+select{font:inherit;background:var(--fundo);color:var(--txt);border:1px solid var(--linha);border-radius:10px;padding:10px}
+dialog button{width:100%;padding:12px;border-radius:12px;background:var(--linha);margin-top:10px}
+@media(orientation:landscape){.d{padding:4px 8px;margin:0 -8px}.d div{display:flex;gap:8px;align-items:baseline}.d b{-webkit-line-clamp:1}.d small{flex:none}#dia h2{margin:8px 0 2px}}
+@media(orientation:portrait){#painel{grid-template-columns:1fr;grid-template-rows:auto 1fr 1.3fr}}
+</style></head><body>
+<main id="painel">
+ <header><span id="hora"></span><span id="data"></span>
+  <button id="bProt" aria-label="Start the screensaver"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+  <button id="bCheia" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+  <button id="bAj" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9a3 3 0 0 0 6 0h1V5h-1a3 3 0 0 0-6 0H4zm0 12h1a3 3 0 0 0 6 0h9v-2h-9a3 3 0 0 0-6 0H4z"/></svg></button>
+ </header>
+ <section id="claude"><p id="frase"></p><div id="lista"></div></section>
+ <div id="lado"><section id="dia"></section>
+ <section id="musica">
+  <div id="faixa"><img id="capa" alt=""><div><p id="titulo"></p><p id="artista"></p><p id="dicaV"></p></div></div>
+  <div id="barra"><i></i></div>
+  <div id="botoes">
+   <button data-c="menos" aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm12 2h6v2h-6z"/></svg></button>
+   <button data-c="anterior" id="anterior" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3 7 10-7v14z"/></svg></button>
+   <button data-c="alterna" id="alterna" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="icone" d=""/></svg></button>
+   <button data-c="proxima" id="proxima" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button>
+   <button data-c="mais" aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm11 2h3V8h2v3h3v2h-3v3h-2v-3h-3z"/></svg></button>
+  </div>
+ </section></div>
+</main>
+<div id="protetor" hidden><canvas></canvas><div id="info"><b></b><span></span></div><div id="toque"></div></div>
+<div id="cinema" hidden><div id="lugar"></div><div id="toqueV"></div><p id="chamado" hidden></p><button id="fechaV" aria-label="Close the video"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button></div>
+<dialog id="ajustes">
+ <label><span>Screensaver</span> <select id="tipo"><option value="orbitas">Orbits and clock</option><option value="pagina"></option></select></label>
+ <label><span>Starts after</span> <select id="min"><option value="1">1 minute</option><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option></select></label>
+ <button id="fecha">Done</button>
+</dialog>
+<script>
+// ---------- language: English in the code; the table below when <html> comes in Portuguese ----------
+const LINGUA=document.documentElement.lang;
+const PT={'Start the screensaver':'Ligar o protetor','Full screen':'Tela cheia','Settings':'Ajustes','Volume down':'Diminuir volume','Previous':'Anterior','Play or pause':'Tocar ou pausar','Next':'Próxima','Volume up':'Aumentar volume','Close the video':'Fechar o vídeo',
+ 'Screensaver':'Protetor','Orbits and clock':'Órbitas e relógio','Starts after':'Entra após','1 minute':'1 minuto','3 minutes':'3 minutos','5 minutes':'5 minutos','10 minutes':'10 minutos','Done':'Pronto',
+ 'working':'trabalhando','needs you':'precisa de você','finished':'terminou','in the background':'em segundo plano','stopped with an error':'parou com erro','open':'aberta','now':'agora',
+ 'No connection to the computer':'Sem conexão com o notebook','Claude needs you':'O Claude precisa de você','{0} conversations working':'{0} conversas trabalhando','Claude is working':'O Claude está trabalhando','Task in the background':'Tarefa em segundo plano','A conversation stopped with an error':'Uma conversa parou com erro','Claude is free, go ahead':'Claude livre, pode pedir','No open conversation':'Nenhuma conversa aberta',
+ 'Tap to continue on YouTube':'Toque para continuar no YouTube','Tap to watch the video here':'Toque para ver o vídeo aqui','Untitled':'Sem título','opening on the computer…':'abrindo no notebook…','could not open it':'não consegui abrir',
+ 'Where to go next':'Por onde seguir','Nothing on the list':'Nada na lista','Calendar':'Agenda','Nothing in the next 7 days':'Nada nos próximos 7 dias',
+ 'looking for the video…':'procurando o vídeo…','Could not find this video on YouTube':'Não achei esse vídeo no YouTube','This one only opens on YouTube. Tap to continue there':'Este só abre no YouTube. Toque para continuar lá','Could not reach YouTube':'Não consegui falar com o YouTube'};
+const tr=(t,...v)=>(LINGUA.startsWith('pt')&&PT[t]||t).replace(/\{(\d)\}/g,(_,i)=>v[i]);
+document.querySelectorAll('[aria-label]').forEach(e=>e.setAttribute('aria-label',tr(e.getAttribute('aria-label'))));
+document.querySelectorAll('dialog span,dialog option,dialog button').forEach(e=>e.textContent=tr(e.textContent));
+
+const $=q=>document.querySelector(q), COR={trabalhando:'--trabalhando',precisa:'--precisa',terminou:'--terminou',fundo:'--fundo2',erro:'--erro'};
+const NOME={trabalhando:tr('working'),precisa:tr('needs you'),terminou:tr('finished'),fundo:tr('in the background'),erro:tr('stopped with an error'),aberta:tr('open')};
+const hex=e=>getComputedStyle(document.documentElement).getPropertyValue(COR[e]||'--fraco').trim();
+const ESPERA=10; // seconds before leaving the screensaver, if the conversation was not seen on the computer
+let motivo=null; // the conversation that woke the panel
+let versao, E={claude:[],midia:null}, ligado=false, falhas=0, antes=null, toque=Date.now();
+const pref={get tipo(){return localStorage.tipo==='orbitas'?'orbitas':'pagina'},get min(){return +(localStorage.min||5)}};
+const tempo=s=>s<60?tr('now'):s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h';
+
+function pinta(){
+ const n=k=>E.claude.filter(s=>s.estado===k).length;
+ const mo=motivo&&E.claude.find(s=>s.id===motivo.id&&s.estado===motivo.estado);if(!mo)motivo=null;
+ $('#frase').style.color=mo?`var(${COR[mo.estado]})`:'';
+ $('#frase').textContent=!ligado?tr('No connection to the computer'):mo?(mo.nome||mo.projeto)+' '+NOME[mo.estado]:n('precisa')?tr('Claude needs you'):n('trabalhando')?(n('trabalhando')>1?tr('{0} conversations working',n('trabalhando')):tr('Claude is working')):n('fundo')?tr('Task in the background'):n('erro')?tr('A conversation stopped with an error'):E.claude.length?tr('Claude is free, go ahead'):tr('No open conversation');
+ $('#lista').replaceChildren(...[...E.claude].sort((a,b)=>(b===mo)-(a===mo)||(b.estado==='precisa')-(a.estado==='precisa')).map(s=>{
+  const d=document.createElement('div');d.className='s '+s.estado;d.style.setProperty('--c',`var(${COR[s.estado]||'--fraco'})`);
+  d.innerHTML='<i></i><div><b></b><small></small></div><time></time>';
+  d.querySelector('b').textContent=s.nome||s.projeto;d.querySelector('small').textContent=NOME[s.estado]+(s.detalhe?' · '+s.detalhe:'')+(s.nome?' · '+s.projeto:'');
+  d.dataset.id=s.id;if(s.id===abrindo.id&&Date.now()<abrindo.ate){d.classList.add('abrindo');d.querySelector('small').textContent=abrindo.txt}
+  d.querySelector('time').textContent=tempo(s.ha);return d}));
+ pintaDia();const m=E.midia;$('#musica').hidden=!m;
+ if(m){$('#faixa').className=m.video?'toca':'';$('#dicaV').textContent=!m.video?'':Date.now()<erroV.ate?erroV.txt:noApp?.faixa===nomeFaixa(m)?tr('Tap to continue on YouTube'):tr('Tap to watch the video here');$('#titulo').textContent=m.titulo||tr('Untitled');$('#artista').textContent=m.artista;
+  $('#icone').setAttribute('d',m.tocando?'M6 5h4v14H6zm8 0h4v14h-4z':'M7 4l13 8-13 8z');
+  $('#barra i').style.width=(m.dur?100*m.pos/m.dur:0)+'%';$('#anterior').disabled=!m.anterior;$('#proxima').disabled=!m.proxima;
+  const c=$('#capa'),src=m.capa?'/cover?'+m.capa:'';c.hidden=!src;if(src&&c.getAttribute('src')!==src)c.src=src}
+}
+let abrindo={};
+async function abre(id){if(!id)return false;
+ abrindo={id,txt:tr('opening on the computer…'),ate:Date.now()+3000};pinta();
+ let ok=false;try{ok=(await(await fetch('/open/'+id,{method:'POST',headers:{'X-Companion':'1'}})).json()).ok}catch{}
+ if(!ok){abrindo={id,txt:tr('could not open it'),ate:Date.now()+4000};pinta()}
+ return ok}
+$('#lista').onclick=e=>abre(e.target.closest('.s')?.dataset.id);
+const pendentes={}; // conversations that changed and are waiting out the delay
+function chama(antes){
+ for(const s of E.claude){
+  if(antes[s.id]!==s.estado){delete pendentes[s.id];if(['precisa','terminou','erro'].includes(s.estado)&&antes[s.id])pendentes[s.id]=Date.now()}
+  if(!pendentes[s.id])continue;
+  if(s.vista){delete pendentes[s.id];continue}
+  if(Date.now()-pendentes[s.id]<ESPERA*1000)continue;
+  delete pendentes[s.id];acorda();
+  if(s.estado==='precisa')navigator.vibrate?.([200,100,200]);
+  motivo={id:s.id,estado:s.estado}}
+}
+let diaAntes='';
+function pintaDia(){
+ const d=E.dia,j=ligado&&d?JSON.stringify(d):'';if(j===diaAntes)return;diaAntes=j;
+ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ const item=(quando,titulo,sub,cls,rota)=>{const e=el('div','d '+cls);e.append(el('time','',quando));const c=el('div');c.append(el('b','',titulo));if(sub)c.append(el('small','',sub));e.append(c);
+  if(rota){e.classList.add('abre');e.onclick=async()=>{e.classList.add('abrindo');let ok=false;try{ok=(await(await fetch('/day/'+rota,{method:'POST',headers:{'X-Companion':'1'}})).json()).ok}catch{}setTimeout(()=>e.classList.remove('abrindo'),ok?1500:200)}}return e};
+ const s=$('#dia');s.replaceChildren();if(!j)return;
+ s.hidden=!d.pendencias&&!d.agenda; // neither is set up in config.json
+ if(d.pendencias){s.append(el('h2','',tr('Where to go next')));
+  if(d.pendencias.length)for(const p of d.pendencias)s.append(item(p.quando,p.titulo,p.projeto,p.atrasado?'atrasado':'','todo/'+p.linha));else s.append(el('p','nada',tr('Nothing on the list')))}
+ if(d.agenda){s.append(el('h2','',tr('Calendar')));
+  if(d.agenda.length)d.agenda.forEach((a,i)=>s.append(item(a.quando,a.titulo,'',a.leve?'leve':'',a.url&&'event/'+i)));else if(!d.falhas.length)s.append(el('p','nada',tr('Nothing in the next 7 days')))}
+ for(const f of d.falhas)s.append(el('p','nada',f));
+}
+async function busca(){
+ try{const r=await fetch('/state',{signal:AbortSignal.timeout(4000)});if(!r.ok)throw 0;E=await r.json();ligado=true;falhas=0;recebida=Date.now();versao??=E.versao;if(E.versao!==versao)return location.reload()}
+ catch{if(++falhas>2){ligado=false;E={...E,claude:[],midia:null}}}
+ if(ligado){const agora=Object.fromEntries(E.claude.map(s=>[s.id,s.estado]));
+  if(antes)chama(antes);
+  antes=agora}
+ pinta();sincroniza();
+}
+(async function ciclo(){await busca();setTimeout(ciclo,1000)})();
+
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{try{await fetch('/media/'+b.dataset.c,{method:'POST',headers:{'X-Companion':'1'}})}catch{}busca()});
+
+function relogio(){const d=new Date();$('#hora').textContent=$('#info b').textContent=d.toLocaleTimeString(LINGUA,{hour:'2-digit',minute:'2-digit',hour12:false});
+ $('#data').textContent=d.toLocaleDateString(LINGUA,innerWidth<600?{weekday:'short',day:'numeric',month:'short'}:{weekday:'long',day:'numeric',month:'long'});
+ const m=E.midia;$('#info span').textContent=!ligado?tr('No connection to the computer'):m?.tocando?[m.titulo,m.artista].filter(Boolean).join(' · '):$('#data').textContent;
+ if($('#protetor').hidden&&$('#cinema').hidden&&!$('#ajustes').open&&Date.now()-toque>pref.min*6e4&&!E.claude.some(s=>s.estado==='precisa'&&!s.vista))dorme()}
+setInterval(relogio,1000);relogio();
+
+// ---------- YouTube video, muted and at the same point as on the computer ----------
+let idV='',noApp=null,recebida=0,tocador=null,pronto=false,faixaV='',salto=0,buscando=false,erroV={ate:0},some=0;
+const nomeFaixa=m=>m?m.titulo+'|'+m.artista+'|'+Math.round(m.dur):'';
+const api=()=>window.YT?.Player?Promise.resolve():new Promise((ok,nao)=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{s.remove();nao()};document.head.append(s);setTimeout(nao,8000)});
+function falhaV(txt){fechaV();erroV={txt,ate:Date.now()+8000};pinta()}
+function fechaV(){$('#cinema').hidden=true;try{tocador?.destroy()}catch{}tocador=null;pronto=false;faixaV='';toque=Date.now();$('#lugar').replaceChildren()}
+// A muted video makes YouTube turn captions on by itself; no official parameter prevents it.
+function semLegenda(){try{tocador.unloadModule('captions');tocador.setOption('captions','track',{})}catch{}}
+function mostraX(){$('#cinema').classList.remove('quieto');clearTimeout(some);some=setTimeout(()=>$('#cinema').classList.add('quieto'),3000)}
+async function abreV(){
+ if(buscando||!E.midia?.video)return;buscando=true;const f=nomeFaixa(E.midia);erroV={txt:tr('looking for the video…'),ate:Date.now()+15000};pinta();
+ try{
+  const{id}=await(await fetch('/video',{method:'POST',headers:{'X-Companion':'1'}})).json();
+  if(!id)return falhaV(tr('Could not find this video on YouTube'));
+  idV=id;await api();faixaV=f;erroV={ate:0};
+  if(tocador&&pronto){tocador.loadVideoById(id,posNote());return}
+  const d=document.createElement('div');$('#lugar').replaceChildren(d);$('#cinema').hidden=false;mostraX();
+  tocador=new YT.Player(d,{videoId:id,width:'100%',height:'100%',playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,rel:0,start:Math.floor(posNote())},
+   events:{onReady:()=>{pronto=true;tocador.mute();semLegenda();sincroniza()},onStateChange:semLegenda,onApiChange:semLegenda,onError:()=>{falhaV(tr('This one only opens on YouTube. Tap to continue there'));noApp={id:idV,faixa:f}}}});
+ }catch{falhaV(tr('Could not reach YouTube'))}finally{buscando=false}}
+const posNote=()=>E.midia?E.midia.pos+(E.midia.tocando?(Date.now()-recebida)/1000:0):0;
+function sincroniza(){
+ if($('#cinema').hidden)return;
+ const s=motivo&&E.claude.find(x=>x.id===motivo.id);$('#chamado').hidden=!s;if(s){$('#chamado').textContent=abrindo.id===s.id&&Date.now()<abrindo.ate?abrindo.txt:(s.nome||s.projeto)+' '+NOME[s.estado]+' ›';$('#chamado').style.color=`var(${COR[s.estado]})`}
+ if(!pronto||!E.midia)return;
+ if(nomeFaixa(E.midia)!==faixaV){if(E.midia.titulo&&E.midia.dur)abreV();return}
+ const est=tocador.getPlayerState();
+ if(E.midia.tocando&&est!==1&&est!==3)tocador.playVideo();
+ if(!E.midia.tocando&&est===1)tocador.pauseVideo();
+ if(est!==3&&Math.abs(tocador.getCurrentTime()-posNote())>1.2&&Date.now()-salto>5000){salto=Date.now();tocador.seekTo(posNote()+(E.midia.tocando?.3:0),true)}
+}
+// A video its owner keeps on YouTube only: continues in the app, with sound, and pauses on the computer.
+$('#faixa').onclick=()=>{
+ if(noApp?.faixa!==nomeFaixa(E.midia)){noApp=null;return abreV()}
+ open(`https://www.youtube.com/watch?v=${noApp.id}&t=${Math.floor(posNote())}s`,'_blank');
+ if(E.midia.tocando)$('#alterna').click()};$('#fechaV').onclick=fechaV;
+// The notice over the video opens the conversation on the computer and goes away; the video goes on.
+$('#chamado').onclick=async()=>{const m=motivo;if(!m)return;const p=abre(m.id);sincroniza();if(await p)setTimeout(()=>{if(motivo===m)motivo=null;pinta();sincroniza()},1500);else sincroniza()};
+$('#toqueV').onclick=()=>{if($('#cinema').classList.contains('quieto'))return mostraX();mostraX();$('#alterna').click()};
+
+// ---------- screensaver ----------
+const tela=$('#protetor canvas'),g=tela.getContext('2d');let quadro=0,ult=0,muda=0,estrelas=[];
+function mede(){const r=Math.min(devicePixelRatio,2);tela.width=innerWidth*r;tela.height=innerHeight*r;g.setTransform(r,0,0,r,0,0);
+ estrelas=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()])}
+addEventListener('resize',mede);
+function desenha(t){quadro=requestAnimationFrame(desenha);if(t-ult<33)return;ult=t;
+ const w=innerWidth,h=innerHeight,s=t/1000;g.clearRect(0,0,w,h);
+ for(const[x,y,z]of estrelas){g.globalAlpha=.15+.35*z*(.6+.4*Math.sin(s*z+x*9));g.fillStyle='#cdd6ea';g.fillRect(((x+s*z*.0015)%1)*w,y*h,1+z,1+z)}
+ const cx=w/2+Math.sin(s*.021)*w*.12,cy=h/2+Math.cos(s*.017)*h*.12,v=E.claude.length?E.claude.slice(0,6):[{estado:''},{estado:''}];
+ v.forEach((o,i)=>{const rx=Math.min(w,h*2.2)*(.2+.045*i),ry=rx*.42,gi=.35*Math.sin(s*.02+i),c=hex(o.estado);
+  g.globalAlpha=.13;g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.ellipse(cx,cy,rx,ry,gi,0,7);g.stroke();
+  const vel=o.estado==='trabalhando'?.5:.08;
+  for(let k=14;k>=0;k--){const a=s*vel+i*2.1-k*.035,x=Math.cos(a)*rx,y=Math.sin(a)*ry;g.globalAlpha=k?.35*(1-k/15):1;g.fillStyle=c;
+   g.beginPath();g.arc(cx+x*Math.cos(gi)-y*Math.sin(gi),cy+x*Math.sin(gi)+y*Math.cos(gi),k?3*(1-k/18):5,0,7);g.fill()}});
+ if(t>muda){muda=t+40000;$('#info').style.left=35+Math.random()*30+'%';$('#info').style.top=35+Math.random()*30+'%'}}
+function dorme(){motivo=null;const p=$('#protetor'),pan=pref.tipo==='pagina'&&E.pagina&&ligado;p.hidden=false;tela.hidden=$('#info').hidden=!!pan;
+ if(pan){const f=document.createElement('iframe');f.src='/screensaver?screensaver=1';p.prepend(f)}
+ else{mede();muda=0;cancelAnimationFrame(quadro);quadro=requestAnimationFrame(desenha)}}
+function acorda(){toque=Date.now();$('#protetor').hidden=true;cancelAnimationFrame(quadro);$('#protetor iframe')?.remove()}
+$('#toque').onclick=acorda;addEventListener('pointerdown',()=>toque=Date.now());
+$('#bProt').onclick=dorme;
+$('#bCheia').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+$('#bAj').onclick=()=>{const o=$('#tipo [value=pagina]');o.hidden=o.disabled=!E.pagina;o.textContent=E.pagina||'';$('#tipo').value=E.pagina?pref.tipo:'orbitas';$('#min').value=pref.min;$('#ajustes').showModal()};
+$('#tipo').onchange=e=>localStorage.tipo=e.target.value;$('#min').onchange=e=>localStorage.min=e.target.value;
+$('#fecha').onclick=()=>$('#ajustes').close();
+</script></body></html>

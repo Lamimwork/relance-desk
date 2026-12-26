@@ -1,0 +1,88 @@
+# Desk companion
+
+Your phone, on a stand next to the computer, as a small touch screen for Claude Code: what each conversation is doing, where to go next, the music that is playing and, when nobody touches it, a screensaver.
+
+![The panel, with example data](docs/panel.png)
+
+A personal project, made for one desk (Windows, VS Code and an Android phone). It has no cloud and no account: a small Python server on the computer and one HTML page on the phone.
+
+## What it does
+
+- **Conversations.** Lists the open Claude Code conversations by title: working, finished, needs you, stopped with an error. Tap one and it opens in VS Code.
+- **Tells you when to look.** Ten seconds after a conversation finishes or needs you, the panel leaves the screensaver and says which one. If that conversation is already in front of you on the computer, it stays quiet.
+- **Your day.** The open items of one section of a Markdown to-do file, and the next events of your calendars. Tap an item to open the file on its line.
+- **Music and video.** Controls whatever is playing on Windows (Spotify, YouTube, a player). Tap the cover of a YouTube video to watch it on the phone, muted and in step with the computer.
+- **Screensaver.** A clock with one orbit per conversation, or any HTML page of yours.
+
+It only shows and opens. It does not approve commands or send messages to Claude: a stray tap should not be able to authorize anything.
+
+## Install
+
+You need Windows 10 or 11, Python 3.12 or later, Git for Windows (it runs the hooks) and Claude Code. In PowerShell, in this folder:
+
+```
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+It creates the Python environment, adds hooks to your global Claude Code `settings.json` (keeping a copy as `settings.json.before-companion`), makes the server start with Windows and opens a page with a QR code. Scan it with the phone, on the same Wi-Fi.
+
+If the phone cannot open the page, Windows Firewall is probably blocking Python on that network. Some office and guest networks also keep devices from seeing each other.
+
+To remove it, run the same command with `-Uninstall`.
+
+**On the phone:** a browser lets the screen turn off. To keep it on, open the address in a kiosk browser, such as Fully Kiosk Browser with *Keep Screen On*.
+
+## Settings
+
+They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Restart the server after changing them.
+
+```json
+{
+  "key": "created on the first run",
+  "port": 8787,
+  "lang": "en",
+  "todo": { "file": "C:/Users/you/notes/todo.md", "section": "Today" },
+  "calendars": [
+    { "name": "Personal", "env": "MY_CALENDAR_ICS_URL" },
+    { "name": "Work", "env": "WORK_CALENDAR_ICS_URL", "open_links": "https://calendar.example.org/", "quiet": ["Holidays"] }
+  ],
+  "screensaver": { "page": "C:/Users/you/panorama/index.html", "name": "3D panorama" }
+}
+```
+
+- **`lang`**: `en` or `pt` (Portuguese).
+- **`todo`**: reads the lines `- [ ]` under `## Today`. The project and the date are optional: `- [ ] **2026-01-19 · Newsletter · choose the cover**: details`. The date can also be `19/01` (day/month), and `by 2026-01-19` marks a deadline.
+- **`calendars`**: an iCal address. It is usually secret, so it goes in an environment variable and `env` holds only the variable's name. Events whose links start with `open_links` open on tap; the categories in `quiet` show in gray.
+- **`screensaver`**: any HTML file that works on its own. The panorama of [visual-department](https://github.com/Lamimwork/visual-department) gets small adjustments for a phone screen.
+- **`port`**: if you change it, change it in `hook.sh` and `install.ps1` too.
+
+## Privacy and security
+
+- The page and its data travel over plain HTTP on your local network. Use it only on a Wi-Fi you trust.
+- Access needs the key, which is part of the address in the QR code. Whoever has the address can see the panel, control the media and open the listed items. To change it, delete `key` from the settings and restart.
+- The hooks send events to the server on the same computer. It uses the title, folder, state and tool name, and does not keep what was said.
+- When you tap a video, its title and channel are searched on YouTube, and the player is YouTube's own.
+
+## What may break
+
+Some parts lean on things nobody promised to keep: the list of open conversations comes from files Claude Code keeps for itself in `~/.claude/sessions`, the "is it in front of you" check reads the VS Code window title, and the video is found by reading YouTube's search page. If the first one changes, the panel falls back to the conversations that sent events through the hooks.
+
+Many official music videos do not play outside YouTube. For those, a second tap continues in the YouTube app and pauses the computer.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `server.py` | The server: conversations, media, opening things in VS Code. |
+| `day.py` | The to-do file and the calendars. |
+| `youtube.py` | Finds which video is playing. |
+| `lang.py` | The server's texts in Portuguese. The page has its own table. |
+| `web/index.html` | The whole panel, screensaver included. |
+| `hook.sh`, `hooks.py` | The link with Claude Code. |
+| `tests.py` | `.venv\Scripts\python tests.py` |
+
+Texts and comments are in English; names in the code are in Portuguese.
+
+## License
+
+[MIT](LICENSE)
