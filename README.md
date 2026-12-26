@@ -12,7 +12,7 @@ A personal project, made for one desk (Windows, VS Code and an Android phone). I
 - **Tells you when to look.** Ten seconds after a conversation finishes or needs you, the panel leaves the screensaver and says which one. If that conversation is already in front of you on the computer, it stays quiet.
 - **Your day.** The open items of one section of a Markdown to-do file, and the next events of your calendars. Tap an item to open the file on its line.
 - **Music and video.** Controls whatever is playing on Windows (Spotify, YouTube, a player). Tap the cover of a YouTube video to watch it on the phone, muted and in step with the computer.
-- **Screensaver.** A clock with one orbit per conversation, or any HTML page of yours.
+- **Screensaver.** A clock with one orbit per conversation, or any HTML page of yours. While Claude is working, a small notice stays in the top corner.
 
 It only shows and opens. It does not approve commands or send messages to Claude: a stray tap should not be able to authorize anything.
 

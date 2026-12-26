@@ -51,6 +51,8 @@ svg{width:26px;height:26px;fill:currentColor}header svg{width:20px;height:20px}
 #info{position:absolute;text-align:center;color:#c9ced8;transition:left 4s ease,top 4s ease;transform:translate(-50%,-50%);width:max-content;max-width:80vw}
 #info b{display:block;font-size:min(20vh,18vw);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
 #info span{display:block;color:#7d8491;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fazendo{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));display:flex;align-items:center;gap:8px;font-size:13px;color:#c9ced8;opacity:.7;text-shadow:0 0 6px #000}
+#fazendo i{width:8px;height:8px;border-radius:50%;background:var(--c);animation:pulsa 1.6s ease-in-out infinite}
 #faixa.toca{cursor:pointer}#dicaV{color:var(--fraco);font-size:12px}
 #cinema{position:fixed;inset:0;background:#000;z-index:4}
 #cinema iframe,#toqueV{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -85,7 +87,7 @@ dialog button{width:100%;padding:12px;border-radius:12px;background:var(--linha)
   </div>
  </section></div>
 </main>
-<div id="protetor" hidden><canvas></canvas><div id="info"><b></b><span></span></div><div id="toque"></div></div>
+<div id="protetor" hidden><canvas></canvas><div id="info"><b></b><span></span></div><p id="fazendo" hidden><i></i><span></span></p><div id="toque"></div></div>
 <div id="cinema" hidden><div id="lugar"></div><div id="toqueV"></div><p id="chamado" hidden></p><button id="fechaV" aria-label="Close the video"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button></div>
 <dialog id="ajustes">
  <label><span>Screensaver</span> <select id="tipo"><option value="orbitas">Orbits and clock</option><option value="pagina"></option></select></label>
@@ -117,9 +119,12 @@ const tempo=s=>s<60?tr('now'):s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+
 
 function pinta(){
  const n=k=>E.claude.filter(s=>s.estado===k).length;
+ const fazendo=n('trabalhando')>1?tr('{0} conversations working',n('trabalhando')):n('trabalhando')?tr('Claude is working'):n('fundo')?tr('Task in the background'):'';
+ // Over the screensaver, a small notice while there is work going on.
+ $('#fazendo').hidden=!fazendo;$('#fazendo span').textContent=fazendo;$('#fazendo').style.setProperty('--c',`var(${COR[n('trabalhando')?'trabalhando':'fundo']})`);
  const mo=motivo&&E.claude.find(s=>s.id===motivo.id&&s.estado===motivo.estado);if(!mo)motivo=null;
  $('#frase').style.color=mo?`var(${COR[mo.estado]})`:'';
- $('#frase').textContent=!ligado?tr('No connection to the computer'):mo?(mo.nome||mo.projeto)+' '+NOME[mo.estado]:n('precisa')?tr('Claude needs you'):n('trabalhando')?(n('trabalhando')>1?tr('{0} conversations working',n('trabalhando')):tr('Claude is working')):n('fundo')?tr('Task in the background'):n('erro')?tr('A conversation stopped with an error'):E.claude.length?tr('Claude is free, go ahead'):tr('No open conversation');
+ $('#frase').textContent=!ligado?tr('No connection to the computer'):mo?(mo.nome||mo.projeto)+' '+NOME[mo.estado]:n('precisa')?tr('Claude needs you'):fazendo||(n('erro')?tr('A conversation stopped with an error'):E.claude.length?tr('Claude is free, go ahead'):tr('No open conversation'));
  $('#lista').replaceChildren(...[...E.claude].sort((a,b)=>(b===mo)-(a===mo)||(b.estado==='precisa')-(a.estado==='precisa')).map(s=>{
   const d=document.createElement('div');d.className='s '+s.estado;d.style.setProperty('--c',`var(${COR[s.estado]||'--fraco'})`);
   d.innerHTML='<i></i><div><b></b><small></small></div><time></time>';
