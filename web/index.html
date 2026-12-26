@@ -15,6 +15,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:4px}
 #hora{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:8px}
 #data{font-size:14px;color:var(--fraco);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header button{width:44px;height:36px;border-radius:12px;color:var(--fraco);display:grid;place-items:center}
+#bat{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--fraco);font-variant-numeric:tabular-nums;margin-right:6px}#bat.carrega{color:var(--terminou)}#bat.baixa{color:var(--precisa)}
 header button:active{background:var(--placa)}
 section{background:var(--placa);border-radius:20px;padding:16px;min-height:0;min-width:0}
 #claude{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
@@ -34,7 +35,8 @@ section{background:var(--placa);border-radius:20px;padding:16px;min-height:0;min
 .d time{color:var(--fraco);font-size:13px;line-height:21px}.d div{min-width:0}
 .d b{font-weight:500;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .d small{color:var(--fraco);font-size:13px}.d.leve b{color:var(--fraco)}.d.atrasado time{color:var(--precisa)}
-.d.abre{cursor:pointer}.d.abre:active,.d.abrindo{background:var(--linha)}.nada{color:var(--fraco);font-size:14px}
+.d.abre{cursor:pointer}.d.abre:active,.d.abrindo{background:var(--linha)}.d.nota{grid-template-columns:48px 1fr}#dia h2.passa{cursor:pointer;display:flex;justify-content:space-between;padding:4px 0;margin:-4px 0 0}#dia h2.passa::after{content:'›';font-size:18px;line-height:1}
+.nada{color:var(--fraco);font-size:14px}
 #musica{flex:none;display:flex;flex-direction:column;gap:8px;padding:12px 16px}
 #faixa{display:flex;gap:14px;align-items:center;min-width:0}
 #capa{width:60px;aspect-ratio:1;border-radius:12px;object-fit:cover;background:var(--linha);flex:none}
@@ -64,11 +66,12 @@ dialog::backdrop{background:#000a}
 dialog label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
 select{font:inherit;background:var(--fundo);color:var(--txt);border:1px solid var(--linha);border-radius:10px;padding:10px}
 dialog button{width:100%;padding:12px;border-radius:12px;background:var(--linha);margin-top:10px}
-@media(orientation:landscape){.d{padding:4px 8px;margin:0 -8px}.d div{display:flex;gap:8px;align-items:baseline}.d b{-webkit-line-clamp:1}.d small{flex:none}#dia h2{margin:8px 0 2px}}
+@media(orientation:landscape){.d{padding:4px 8px;margin:0 -8px}.d div{display:flex;gap:8px;align-items:baseline}.d b{-webkit-line-clamp:1}.d small{flex:none}.d.nota div{display:block}.d.nota b{-webkit-line-clamp:2}#dia h2{margin:8px 0 2px}}
 @media(orientation:portrait){#painel{grid-template-columns:1fr;grid-template-rows:auto 1fr 1.3fr}}
 </style></head><body>
 <main id="painel">
  <header><span id="hora"></span><span id="data"></span>
+  <span id="bat" hidden><svg viewBox="0 0 24 24"><path d="M3 7h16v3h2v4h-2v3H3zm1.5 1.5v7h13v-7z" fill-rule="evenodd"/><rect x="4" y="8" height="8" width="0"/></svg><span></span></span>
   <button id="bProt" aria-label="Start the screensaver"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
   <button id="bCheia" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
   <button id="bAj" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9a3 3 0 0 0 6 0h1V5h-1a3 3 0 0 0-6 0H4zm0 12h1a3 3 0 0 0 6 0h9v-2h-9a3 3 0 0 0-6 0H4z"/></svg></button>
@@ -131,11 +134,12 @@ function pinta(){
   d.querySelector('b').textContent=s.nome||s.projeto;d.querySelector('small').textContent=NOME[s.estado]+(s.detalhe?' · '+s.detalhe:'')+(s.nome?' · '+s.projeto:'');
   d.dataset.id=s.id;if(s.id===abrindo.id&&Date.now()<abrindo.ate){d.classList.add('abrindo');d.querySelector('small').textContent=abrindo.txt}
   d.querySelector('time').textContent=tempo(s.ha);return d}));
- pintaDia();const m=E.midia;$('#musica').hidden=!m;
+ const m=E.midia;$('#musica').hidden=!m;
  if(m){$('#faixa').className=m.video?'toca':'';$('#dicaV').textContent=!m.video?'':Date.now()<erroV.ate?erroV.txt:noApp?.faixa===nomeFaixa(m)?tr('Tap to continue on YouTube'):tr('Tap to watch the video here');$('#titulo').textContent=m.titulo||tr('Untitled');$('#artista').textContent=m.artista;
   $('#icone').setAttribute('d',m.tocando?'M6 5h4v14H6zm8 0h4v14h-4z':'M7 4l13 8-13 8z');
   $('#barra i').style.width=(m.dur?100*m.pos/m.dur:0)+'%';$('#anterior').disabled=!m.anterior;$('#proxima').disabled=!m.proxima;
   const c=$('#capa'),src=m.capa?'/cover?'+m.capa:'';c.hidden=!src;if(src&&c.getAttribute('src')!==src)c.src=src}
+ pintaLado(Date.now()-vez.desde>(E.lado?.troca||20)*1000);
 }
 let abrindo={};
 async function abre(id){if(!id)return false;
@@ -155,20 +159,48 @@ function chama(antes){
   if(s.estado==='precisa')navigator.vibrate?.([200,100,200]);
   motivo={id:s.id,estado:s.estado}}
 }
-let diaAntes='';
-function pintaDia(){
- const d=E.dia,j=ligado&&d?JSON.stringify(d):'';if(j===diaAntes)return;diaAntes=j;
- const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
- const item=(quando,titulo,sub,cls,rota)=>{const e=el('div','d '+cls);e.append(el('time','',quando));const c=el('div');c.append(el('b','',titulo));if(sub)c.append(el('small','',sub));e.append(c);
-  if(rota){e.classList.add('abre');e.onclick=async()=>{e.classList.add('abrindo');let ok=false;try{ok=(await(await fetch('/day/'+rota,{method:'POST',headers:{'X-Companion':'1'}})).json()).ok}catch{}setTimeout(()=>e.classList.remove('abrindo'),ok?1500:200)}}return e};
- const s=$('#dia');s.replaceChildren();if(!j)return;
- s.hidden=!d.pendencias&&!d.agenda; // neither is set up in config.json
- if(d.pendencias){s.append(el('h2','',tr('Where to go next')));
-  if(d.pendencias.length)for(const p of d.pendencias)s.append(item(p.quando,p.titulo,p.projeto,p.atrasado?'atrasado':'','todo/'+p.linha));else s.append(el('p','nada',tr('Nothing on the list')))}
- if(d.agenda){s.append(el('h2','',tr('Calendar')));
-  if(d.agenda.length)d.agenda.forEach((a,i)=>s.append(item(a.quando,a.titulo,'',a.leve?'leve':'',a.url&&'event/'+i)));else if(!d.falhas.length)s.append(el('p','nada',tr('Nothing in the next 7 days')))}
- for(const f of d.falhas)s.append(el('p','nada',f));
+// ---------- side card: takes turns between the news sources and your day ("side" in config.json) ----------
+let vez={n:0,de:0,prox:0,desde:Date.now()},ladoAntes='';
+function cartoes(){
+ const d=E.dia,r=[];
+ for(const q of E.lado?.mostra||[]){
+  if(q==='news')for(const f of E.noticias||[])if(f.itens.length||f.falha)r.push({tipo:'news',...f});
+  if(q==='day'&&d&&(d.pendencias||d.agenda))r.push({tipo:'day',...d})}
+ // an empty day only shows when there is nothing else
+ return r.some(c=>c.tipo==='news')?r.filter(c=>c.tipo==='news'||c.pendencias?.length||c.agenda?.length||c.falhas.length):r}
+function pintaLado(passa){
+ const s=$('#dia'),cs=ligado?cartoes():[];s.hidden=ligado&&!cs.length;
+ if(passa){vez.desde=Date.now();if(vez.prox)vez.de=vez.prox;else{vez.n++;vez.de=0}}
+ if(vez.n>=cs.length)vez.n=vez.de=0;
+ const c=cs[vez.n];if(!c||vez.de>=(c.itens?.length||0))vez.de=0;
+ const j=c?JSON.stringify([c,vez.n,vez.de,cs.length,s.clientHeight,s.clientWidth,c.tipo==='news'&&Math.floor(Date.now()/6e4)]):'';
+ if(j===ladoAntes)return;ladoAntes=j;s.replaceChildren();s.scrollTop=0;if(!c)return;
+ const el=(t,cl,x)=>{const e=document.createElement(t);if(cl)e.className=cl;if(x!=null)e.textContent=x;return e};
+ const item=(quando,titulo,sub,cls,rota)=>{const e=el('div','d '+cls);e.append(el('time','',quando));const k=el('div');k.append(el('b','',titulo));if(sub)k.append(el('small','',sub));e.append(k);
+  if(rota){e.classList.add('abre');e.onclick=async()=>{e.classList.add('abrindo');let ok=false;try{ok=(await(await fetch(rota,{method:'POST',headers:{'X-Companion':'1'}})).json()).ok}catch{}setTimeout(()=>e.classList.remove('abrindo'),ok?1500:200)}}return e};
+ vez.prox=0;
+ if(c.tipo==='news'){
+  s.append(el('h2','',c.nome));if(c.falha)s.append(el('p','nada',c.falha));
+  // as many as fit; the rest waits for the next turn
+  for(let i=vez.de;i<c.itens.length;i++){const n=c.itens[i],e=item(n.ts?tempo(Math.max(0,Date.now()/1000-n.ts)):'',n.titulo,n.fonte,'nota',n.abre&&'/news/'+n.id);s.append(e);
+   if(s.scrollHeight>s.clientHeight+1&&i>vez.de){e.remove();vez.prox=i;break}}
+ }else{
+  if(c.pendencias){s.append(el('h2','',tr('Where to go next')));
+   if(c.pendencias.length)for(const p of c.pendencias)s.append(item(p.quando,p.titulo,p.projeto,p.atrasado?'atrasado':'','/day/todo/'+p.linha));else s.append(el('p','nada',tr('Nothing on the list')))}
+  if(c.agenda){s.append(el('h2','',tr('Calendar')));
+   if(c.agenda.length)c.agenda.forEach((a,i)=>s.append(item(a.quando,a.titulo,'',a.leve?'leve':'',a.url&&'/day/event/'+i)));else if(!c.falhas.length)s.append(el('p','nada',tr('Nothing in the next 7 days')))}
+  for(const f of c.falhas)s.append(el('p','nada',f))}
+ if(cs.length>1||vez.prox||vez.de){const h=s.querySelector('h2');h.classList.add('passa');h.onclick=()=>pintaLado(true)}
 }
+$('#dia').addEventListener('pointerdown',()=>vez.desde=Date.now());
+
+// ---------- phone battery ----------
+// The browser only tells it over HTTPS; Fully Kiosk tells it through its JavaScript interface. Without either, it stays hidden.
+function pintaBat(n,carrega){if(!(n>=0))return;n=Math.round(n);$('#bat').hidden=false;$('#bat span').textContent=n+'%';$('#bat rect').setAttribute('width',(n*.14).toFixed(1));
+ $('#bat').className=carrega?'carrega':n<=20?'baixa':''}
+if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>pintaBat(b.level*100,b.charging);b.onlevelchange=b.onchargingchange=f;f()}).catch(()=>{});
+else{const f=()=>{try{pintaBat(fully.getBatteryLevel(),fully.isPlugged())}catch{}};f();setInterval(f,15000)}
+
 async function busca(){
  try{const r=await fetch('/state',{signal:AbortSignal.timeout(4000)});if(!r.ok)throw 0;E=await r.json();ligado=true;falhas=0;recebida=Date.now();versao??=E.versao;if(E.versao!==versao)return location.reload()}
  catch{if(++falhas>2){ligado=false;E={...E,claude:[],midia:null}}}

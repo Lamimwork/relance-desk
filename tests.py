@@ -2,6 +2,7 @@
 from datetime import date, datetime
 
 import day
+import news
 import server as s
 
 day.tr.__globals__["LINGUA"] = "en"  # whatever config.json says
@@ -66,4 +67,15 @@ assert f(parada, h("erro", 99)) == "erro" and f(a, h("erro", 50)) == "trabalhand
 assert f(a, h("terminou", 50)) == "trabalhando" and f(a, h("terminou", 101)) == "terminou"
 assert s.nome_da_aba("● a - b - c - Visual Studio Code") == "a - b" and s.nome_da_aba("YouTube - Google Chrome") == ""
 assert s.mesma_aba("Plan the news…", "Plan the newsletter") and not s.mesma_aba("Plan", "Plan the newsletter")
+
+rss = b"""<rss><channel><title>Paper</title><item><title>Old &amp;amp; calm</title><link>https://a.org/1</link>
+<pubDate>Thu, 24 Dec 2026 10:00:00 GMT</pubDate></item><item><title>New</title><link>javascript:alert(1)</link>
+<pubDate>Fri, 25 Dec 2026 10:00:00 GMT</pubDate></item><item><title>Old again</title><link>https://a.org/1</link></item></channel></rss>"""
+n = news.arruma(news.le_feed(rss))
+assert [(i["titulo"], i["fonte"], i["url"]) for i in n] == [("New", "Paper", ""), ("Old & calm", "Paper", "https://a.org/1")]
+atom = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>Blog</title><entry><title>Post</title><link rel="self" href="https://b.org/x"/>
+<link href="https://b.org/p"/><updated>2026-12-25T10:00:00Z</updated></entry></feed>"""
+n = news.arruma(news.le_feed(atom))
+assert n[0]["url"] == "https://b.org/p" and n[0]["ts"] == news.segundos("Fri, 25 Dec 2026 10:00:00 GMT")
+assert news.arruma([{"title": "No date"}])[0]["ts"] is None
 print("ok")

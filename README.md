@@ -10,6 +10,7 @@ A personal project, made for one desk (Windows, VS Code and an Android phone). I
 
 - **Conversations.** Lists the open Claude Code conversations by title: working, finished, needs you, stopped with an error. Tap one and it opens in VS Code.
 - **Tells you when to look.** Ten seconds after a conversation finishes or needs you, the panel leaves the screensaver and says which one. If that conversation is already in front of you on the computer, it stays quiet.
+- **News.** Headlines from the feeds you choose, or from any script of yours. The card takes turns between the sources and your day. Tap a headline to open it on the computer, or the card's title to go to the next page.
 - **Your day.** The open items of one section of a Markdown to-do file, and the next events of your calendars. Tap an item to open the file on its line.
 - **Music and video.** Controls whatever is playing on Windows (Spotify, YouTube, a player). Tap the cover of a YouTube video to watch it on the phone, muted and in step with the computer.
 - **Screensaver.** A clock with one orbit per conversation, or any HTML page of yours. While Claude is working, a small notice stays in the top corner.
@@ -32,6 +33,8 @@ To remove it, run the same command with `-Uninstall`.
 
 **On the phone:** a browser lets the screen turn off. To keep it on, open the address in a kiosk browser, such as Fully Kiosk Browser with *Keep Screen On*.
 
+**Battery:** a browser only tells a page the battery level over HTTPS, and the panel uses plain HTTP. In Fully Kiosk it appears in the top line once you turn on *Advanced Web Settings → Enable JavaScript Interface*, which Fully lists as a PLUS (paid) feature. That interface is open to everything the page loads, the YouTube player included. Without it, the battery just does not show.
+
 ## Settings
 
 They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Restart the server after changing them.
@@ -46,6 +49,11 @@ They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Re
     { "name": "Personal", "env": "MY_CALENDAR_ICS_URL" },
     { "name": "Work", "env": "WORK_CALENDAR_ICS_URL", "open_links": "https://calendar.example.org/", "quiet": ["Holidays"] }
   ],
+  "news": [
+    { "name": "Science", "feeds": ["https://example.org/rss", "https://example.com/atom.xml"] },
+    { "name": "My picks", "command": ["C:/Python312/python.exe", "C:/Users/you/picks.py"], "every": 60 }
+  ],
+  "side": { "show": ["news", "day"], "rotate": 20 },
   "screensaver": { "page": "C:/Users/you/panorama/index.html", "name": "3D panorama" }
 }
 ```
@@ -53,6 +61,8 @@ They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Re
 - **`lang`**: `en` or `pt` (Portuguese).
 - **`todo`**: reads the lines `- [ ]` under `## Today`. The project and the date are optional: `- [ ] **2026-01-19 · Newsletter · choose the cover**: details`. The date can also be `19/01` (day/month), and `by 2026-01-19` marks a deadline.
 - **`calendars`**: an iCal address. It is usually secret, so it goes in an environment variable and `env` holds only the variable's name. Events whose links start with `open_links` open on tap; the categories in `quiet` show in gray.
+- **`news`**: each source is a list of RSS or Atom `feeds`, a `command`, or both, read again `every` so many minutes (30 if you leave it out). This is the part to make your own: the command can be anything that prints a JSON list such as `[{"title": "…", "url": "https://…", "source": "…", "time": "2026-01-19T10:00:00Z"}]`. Only `title` is required, so it works just as well for deploys, tickets or the weather.
+- **`side`**: what the card on the right shows, in order, and how many seconds each page stays. Leave `day` or `news` out of `show` to hide it. While there is news, an empty day is skipped.
 - **`screensaver`**: any HTML file that works on its own. The panorama of [visual-department](https://github.com/Lamimwork/visual-department) gets small adjustments for a phone screen.
 - **`port`**: if you change it, change it in `hook.sh` and `install.ps1` too.
 
@@ -61,6 +71,7 @@ They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Re
 - The page and its data travel over plain HTTP on your local network. Use it only on a Wi-Fi you trust.
 - Access needs the key, which is part of the address in the QR code. Whoever has the address can see the panel, control the media and open the listed items. To change it, delete `key` from the settings and restart.
 - The hooks send events to the server on the same computer. It uses the title, folder, state and tool name, and does not keep what was said.
+- The computer fetches the feeds and runs the commands in `news`. A command runs with your user, so only put there what you trust.
 - When you tap a video, its title and channel are searched on YouTube, and the player is YouTube's own.
 
 ## What may break
@@ -75,6 +86,7 @@ Many official music videos do not play outside YouTube. For those, a second tap 
 | --- | --- |
 | `server.py` | The server: conversations, media, opening things in VS Code. |
 | `day.py` | The to-do file and the calendars. |
+| `news.py` | The feeds and your own news commands. |
 | `youtube.py` | Finds which video is playing. |
 | `lang.py` | The server's texts in Portuguese. The page has its own table. |
 | `web/index.html` | The whole panel, screensaver included. |

@@ -6,6 +6,7 @@ PT = {
     "today": "hoje", "tomorrow": "amanhã", "late · {0}": "atrasado · {0}", "by {0}": "até {0}",
     "Mon": "seg", "Tue": "ter", "Wed": "qua", "Thu": "qui", "Fri": "sex", "Sat": "sáb", "Sun": "dom",
     "{0} calendar did not answer": "Agenda {0} não respondeu",
+    "{0} did not answer": "{0} não respondeu",
     "Connect the phone": "Conectar o celular",
     "Phone on the same Wi-Fi. Point the camera:": "Celular na mesma Wi-Fi. Aponte a câmera:",
     "This address gives access to the panel: do not share it.": "Este endereço dá acesso ao painel: não compartilhe.",

@@ -23,6 +23,7 @@ import segno
 
 import day
 import lang
+import news
 import youtube
 from lang import tr
 from winrt.windows.media.control import (
@@ -33,7 +34,8 @@ from winrt.windows.storage.streams import Buffer, InputStreamOptions
 
 AQUI = Path(__file__).resolve().parent
 DADOS = Path(os.environ["LOCALAPPDATA"]) / "DeskCompanion"
-PADRAO = {"port": 8787, "lang": "en", "todo": {}, "calendars": [], "screensaver": {}}
+PADRAO = {"port": 8787, "lang": "en", "todo": {}, "calendars": [], "screensaver": {},
+          "news": [], "side": {}}
 
 
 def carrega_config():
@@ -358,6 +360,8 @@ class Midia:
 
 MIDIA = Midia()
 DIA = day.Dia(CFG["todo"], CFG["calendars"])
+NOTICIAS = news.Noticias(CFG["news"])
+LADO = {"mostra": CFG["side"].get("show", ["news", "day"]), "troca": CFG["side"].get("rotate", 20)}
 COMANDOS = {"alterna", "proxima", "anterior", "mais", "menos"}
 
 
@@ -465,6 +469,7 @@ class Pedido(BaseHTTPRequestHandler):
             return self.pagina()
         if u.path == "/state":
             return self.responde({"claude": SESSOES.lista(), "midia": MIDIA.agora(), "dia": DIA.estado(),
+                                  "noticias": NOTICIAS.estado(), "lado": LADO,
                                   "pagina": PROTETOR.is_file() and (CFG["screensaver"].get("name") or PROTETOR.stem),
                                   "versao": (AQUI / "web/index.html").stat().st_mtime_ns // 10**6})
         if u.path == "/cover" and MIDIA.capa:
@@ -515,6 +520,16 @@ class Pedido(BaseHTTPRequestHandler):
                 return self.responde({"ok": abre_do_dia(m[1], int(m[2]))})
             except OSError as e:
                 print("day:", e, file=sys.stderr)
+                return self.responde({"ok": False})
+        if self.autorizado() and self.path.startswith("/news/") and n == 0:
+            # The phone sends only the item's id; the address is the one the server read.
+            url = NOTICIAS.url(self.path.removeprefix("/news/"))
+            try:
+                if url:
+                    os.startfile(url)
+                return self.responde({"ok": bool(url)})
+            except OSError as e:
+                print("news:", e, file=sys.stderr)
                 return self.responde({"ok": False})
         if self.autorizado() and self.path.startswith("/open/") and n == 0:
             try:
