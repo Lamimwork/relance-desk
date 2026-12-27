@@ -94,4 +94,10 @@ with tempfile.TemporaryDirectory() as d:
     assert s.versao_protetor() != v and s.pagina_protetor().strip() == "two, longer"
     w.unlink()
     assert s.pagina_protetor() == "file"  # the command failed
+    p.write_bytes("## Today\n- [ ] caf\u00e9".encode("cp1252"))  # a to-do file not saved as UTF-8
+    assert day.Dia({"file": str(p)}, []).estado()["pendencias"] == []
+s.MIDIA.estado = {"titulo": "t", "artista": "c", "dur": 60}
+achados = iter([None, "abcdefghijk"])
+s.youtube.busca = lambda *a: next(achados)
+assert [s.video_atual() for _ in range(3)] == [None, "abcdefghijk", "abcdefghijk"]  # only an id is kept
 print("ok")

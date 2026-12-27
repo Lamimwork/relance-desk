@@ -41,8 +41,9 @@ elif acao in ("on", "off"):
     cfg = tira(json.loads(ARQ.read_text(encoding="utf-8")) if ARQ.exists() else {})
     if acao == "on":
         poe(cfg)
-    if ARQ.exists():
-        shutil.copy2(ARQ, ARQ.with_name("settings.json.before-companion"))
+    copia = ARQ.with_name("settings.json.before-companion")
+    if ARQ.exists() and not copia.exists():  # only the first one is the original
+        shutil.copy2(ARQ, copia)
     ARQ.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print("Hooks:", acao)
 else:

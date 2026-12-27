@@ -294,7 +294,7 @@ class Midia:
     def _sessao(self):
         todas = list(self.gerente.get_sessions())
         tocando = [s for s in todas if s.get_playback_info().playback_status == Status.PLAYING]
-        return (tocando or [self.gerente.get_current_session()] or [None])[0]
+        return (tocando or [self.gerente.get_current_session()])[0]
 
     async def _le(self):
         s = self._sessao()
@@ -366,7 +366,7 @@ COMANDOS = {"alterna", "proxima", "anterior", "mais", "menos"}
 
 
 # ---------- page as screensaver ----------
-# The panorama of github.com/Lamimwork/visual-department was drawn for a computer screen. These replacements fit it
+# The panorama of github.com/Lamimwork/relance was drawn for a computer screen. These replacements fit it
 # to a phone, only in the copy served; the file does not change. On any other page none of them applies.
 AJUSTES = [
     # smaller names in the overview
@@ -436,7 +436,10 @@ def video_atual():
         return None
     chave = (e["titulo"], e["artista"], round(e["dur"]))
     if chave not in VIDEOS:
-        VIDEOS[chave] = youtube.busca(*chave)
+        achado = youtube.busca(*chave)
+        if not achado:
+            return None  # an odd page also gives None: search again next time
+        VIDEOS[chave] = achado
     return VIDEOS[chave]
 
 

@@ -218,7 +218,7 @@ class Dia:
             if marca != self._visto:
                 self._lidas = le_pendencias(self.arquivo.read_text(encoding="utf-8"), hoje, self.secao)
                 self._visto = marca
-        except OSError:
+        except (OSError, UnicodeDecodeError):
             self._lidas, self._visto = [], None
         return {"pendencias": self._lidas if self.arquivo else None,
                 "agenda": escolhe([i for l in list(self.itens.values()) for i in l], datetime.now()) if self.calendarios else None,
