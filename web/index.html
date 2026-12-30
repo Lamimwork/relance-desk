@@ -61,6 +61,11 @@ svg{width:26px;height:26px;fill:currentColor}header svg{width:20px;height:20px}
 #cinema button{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;background:#000a;display:grid;place-items:center;transition:opacity .4s}
 #cinema.quieto button{opacity:.0}
 #chamado{position:absolute;left:12px;top:12px;max-width:70vw;padding:14px 18px;border-radius:14px;background:#16181df2;border:1px solid var(--linha);font-weight:600;cursor:pointer}#chamado:active{background:var(--linha)}
+#aviso{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;gap:14px;padding:max(16px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left));background:#4a0d0d;color:#fff;animation:alerta 2.4s ease-in-out infinite}
+@keyframes alerta{50%{background:#a31515}}
+#aviso>div{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:18px}#aviso article:first-child{margin-top:auto}#aviso article:last-child{margin-bottom:auto}
+#aviso small{font-size:16px;opacity:.85}#aviso b{display:block;font-size:clamp(28px,min(7vw,15vh),72px);line-height:1.1}#aviso p{font-size:clamp(16px,min(4vw,6vh),26px);margin-top:4px}
+#aviso button{flex:none;align-self:center;min-width:220px;padding:14px 28px;border-radius:14px;background:#fff;color:#4a0d0d;font-weight:600;font-size:18px}
 dialog{margin:auto;background:var(--placa);color:var(--txt);border:1px solid var(--linha);border-radius:20px;padding:20px;width:min(420px,92vw)}
 dialog::backdrop{background:#000a}
 dialog label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
@@ -92,6 +97,7 @@ dialog button{width:100%;padding:12px;border-radius:12px;background:var(--linha)
 </main>
 <div id="protetor" hidden><canvas></canvas><div id="info"><b></b><span></span></div><p id="fazendo" hidden><i></i><span></span></p><div id="toque"></div></div>
 <div id="cinema" hidden><div id="lugar"></div><div id="toqueV"></div><p id="chamado" hidden></p><button id="fechaV" aria-label="Close the video"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button></div>
+<div id="aviso" role="alert" hidden><div></div><button>Got it</button></div>
 <dialog id="ajustes">
  <label><span>Screensaver</span> <select id="tipo"><option value="orbitas">Orbits and clock</option><option value="pagina"></option></select></label>
  <label><span>Starts after</span> <select id="min"><option value="1">1 minute</option><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option></select></label>
@@ -104,12 +110,12 @@ const PT={'Start the screensaver':'Ligar o protetor','Full screen':'Tela cheia',
  'Screensaver':'Protetor','Orbits and clock':'Órbitas e relógio','Starts after':'Entra após','1 minute':'1 minuto','3 minutes':'3 minutos','5 minutes':'5 minutos','10 minutes':'10 minutos','Done':'Pronto',
  'working':'trabalhando','needs you':'precisa de você','finished':'terminou','in the background':'em segundo plano','stopped with an error':'parou com erro','open':'aberta','now':'agora',
  'No connection to the computer':'Sem conexão com o notebook','Claude needs you':'O Claude precisa de você','{0} conversations working':'{0} conversas trabalhando','Claude is working':'O Claude está trabalhando','Task in the background':'Tarefa em segundo plano','A conversation stopped with an error':'Uma conversa parou com erro','Claude is free, go ahead':'Claude livre, pode pedir','No open conversation':'Nenhuma conversa aberta',
- 'Tap to continue on YouTube':'Toque para continuar no YouTube','Tap to watch the video here':'Toque para ver o vídeo aqui','Untitled':'Sem título','opening on the computer…':'abrindo no notebook…','could not open it':'não consegui abrir',
+ 'Tap to continue on YouTube':'Toque para continuar no YouTube','Tap to watch the video here':'Toque para ver o vídeo aqui','Untitled':'Sem título','Got it':'Entendi','opening on the computer…':'abrindo no notebook…','could not open it':'não consegui abrir',
  'Where to go next':'Por onde seguir','Nothing on the list':'Nada na lista','Calendar':'Agenda','Nothing in the next 7 days':'Nada nos próximos 7 dias',
  'looking for the video…':'procurando o vídeo…','Could not find this video on YouTube':'Não achei esse vídeo no YouTube','This one only opens on YouTube. Tap to continue there':'Este só abre no YouTube. Toque para continuar lá','Could not reach YouTube':'Não consegui falar com o YouTube'};
 const tr=(t,...v)=>(LINGUA.startsWith('pt')&&PT[t]||t).replace(/\{(\d)\}/g,(_,i)=>v[i]);
 document.querySelectorAll('[aria-label]').forEach(e=>e.setAttribute('aria-label',tr(e.getAttribute('aria-label'))));
-document.querySelectorAll('dialog span,dialog option,dialog button').forEach(e=>e.textContent=tr(e.textContent));
+document.querySelectorAll('dialog span,dialog option,dialog button,#aviso button').forEach(e=>e.textContent=tr(e.textContent));
 
 const $=q=>document.querySelector(q), COR={trabalhando:'--trabalhando',precisa:'--precisa',terminou:'--terminou',fundo:'--fundo2',erro:'--erro'};
 const NOME={trabalhando:tr('working'),precisa:tr('needs you'),terminou:tr('finished'),fundo:tr('in the background'),erro:tr('stopped with an error'),aberta:tr('open')};
@@ -194,6 +200,15 @@ function pintaLado(passa){
 }
 $('#dia').addEventListener('pointerdown',()=>vez.desde=Date.now());
 
+// ---------- alerts: over everything, screensaver included, until someone taps ("alerts" in config.json) ----------
+let avisoAntes='[]',avisosVistos;try{avisosVistos=JSON.parse(localStorage.avisos||'[]')}catch{avisosVistos=[]}
+function pintaAviso(){
+ const a=(E.avisos||[]).filter(x=>!avisosVistos.includes(x.id)),j=JSON.stringify(a);if(j===avisoAntes)return;avisoAntes=j;
+ $('#aviso').hidden=!a.length;if(!a.length)return;$('#ajustes').close();acorda();
+ $('#aviso>div').replaceChildren(...a.map(x=>{const e=document.createElement('article');
+  for(const[t,v]of[['small',x.fonte],['b',x.titulo],['p',x.texto]])if(v){const k=document.createElement(t);k.textContent=v;e.append(k)}return e}))}
+$('#aviso button').onclick=()=>{avisosVistos=[...avisosVistos,...JSON.parse(avisoAntes).map(x=>x.id)].slice(-50);localStorage.avisos=JSON.stringify(avisosVistos);pintaAviso()};
+
 // ---------- phone battery ----------
 // The browser only tells it over HTTPS; Fully Kiosk tells it through its JavaScript interface. Without either, it stays hidden.
 function pintaBat(n,carrega){if(!(n>=0))return;n=Math.round(n);$('#bat').hidden=false;$('#bat span').textContent=n+'%';$('#bat rect').setAttribute('width',(n*.14).toFixed(1));
@@ -207,7 +222,7 @@ async function busca(){
  if(ligado){const agora=Object.fromEntries(E.claude.map(s=>[s.id,s.estado]));
   if(antes)chama(antes);
   antes=agora}
- pinta();sincroniza();confereTela();
+ pinta();sincroniza();confereTela();pintaAviso();
 }
 (async function ciclo(){await busca();setTimeout(ciclo,1000)})();
 

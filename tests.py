@@ -79,7 +79,7 @@ n = news.arruma(news.le_feed(atom))
 assert n[0]["url"] == "https://b.org/p" and n[0]["ts"] == news.segundos("Fri, 25 Dec 2026 10:00:00 GMT")
 assert news.arruma([{"title": "No date"}])[0]["ts"] is None
 
-import sys, tempfile
+import json, sys, tempfile
 from pathlib import Path
 with tempfile.TemporaryDirectory() as d:
     p, w = Path(d) / "p.html", Path(d) / "w.txt"
@@ -96,6 +96,15 @@ with tempfile.TemporaryDirectory() as d:
     assert s.pagina_protetor() == "file"  # the command failed
     p.write_bytes("## Today\n- [ ] caf\u00e9".encode("cp1252"))  # a to-do file not saved as UTF-8
     assert day.Dia({"file": str(p)}, []).estado()["pendencias"] == []
+with tempfile.TemporaryDirectory() as d:
+    p = Path(d) / "alerts.json"
+    assert news.avisos(p) == []  # no file yet
+    p.write_text(json.dumps([{"id": 7, "source": "Weather", "title": "Heat <b>4</b>", "text": "Since noon"}, {"title": "Storm"}]))
+    assert news.avisos(p) == [{"id": "7", "titulo": "Heat 4", "texto": "Since noon", "fonte": "Weather"},
+                              {"id": "Storm", "titulo": "Storm", "texto": "", "fonte": ""}]
+    for torto in ("[{", '{"a": 1}', "[1]", "null", '[{"id": "x"}]'):
+        p.write_text(torto)
+        assert news.avisos(p) == [], torto
 s.MIDIA.estado = {"titulo": "t", "artista": "c", "dur": 60}
 achados = iter([None, "abcdefghijk"])
 s.youtube.busca = lambda *a: next(achados)

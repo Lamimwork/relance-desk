@@ -57,6 +57,17 @@ def arruma(itens):
     return sorted(saida, key=lambda i: -(i["ts"] or 0))[:MAXIMO]
 
 
+def avisos(arq):
+    """Alerts another program of yours keeps in a JSON file; no file, or a broken one, means no alert."""
+    try:
+        with open(arq, encoding="utf-8-sig") as f:
+            lista = json.load(f)
+        return [{"id": texto(a.get("id") or a["title"], 80), "titulo": texto(a["title"], 80),
+                 "texto": texto(a.get("text")), "fonte": texto(a.get("source"), 60)} for a in lista][:5]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return []
+
+
 def le_feed(dados):
     raiz = ET.fromstring(dados)
     curto = lambda e: e.tag.rsplit("}", 1)[-1]

@@ -15,6 +15,7 @@ It is one piece of [Relance](https://github.com/Lamimwork/relance), a project ab
 - **News.** Headlines from the feeds you choose, or from any script of yours. The card takes turns between the sources and your day. Tap a headline to open it on the computer, or the card's title to go to the next page.
 - **Your day.** The open items of one section of a Markdown to-do file, and the next events of your calendars. Tap an item to open the file on its line.
 - **Music and video.** Controls whatever is playing on Windows (Spotify, YouTube, a player). Tap the cover of a YouTube video to watch it on the phone, muted and in step with the computer.
+- **Alerts.** A program of yours can put a message over the whole screen, with no sound, until you tap it.
 - **Screensaver.** A clock with one orbit per conversation, or any HTML page of yours. While Claude is working, a small notice stays in the top corner.
 
 It only shows and opens. It does not approve commands or send messages to Claude: a stray tap should not be able to authorize anything.
@@ -56,6 +57,7 @@ They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Re
     { "name": "My picks", "command": ["C:/Python312/python.exe", "C:/Users/you/picks.py"], "every": 60 }
   ],
   "side": { "show": ["news", "day"], "rotate": 20 },
+  "alerts": "C:/Users/you/alerts.json",
   "screensaver": { "page": "C:/Users/you/panorama/index.html", "name": "3D panorama" }
 }
 ```
@@ -65,6 +67,7 @@ They live in `%LOCALAPPDATA%\DeskCompanion\config.json`, outside this folder. Re
 - **`calendars`**: an iCal address. It is usually secret, so it goes in an environment variable and `env` holds only the variable's name. Events whose links start with `open_links` open on tap; the categories in `quiet` show in gray.
 - **`news`**: each source is a list of RSS or Atom `feeds`, a `command`, or both, read again `every` so many minutes (30 if you leave it out). This is the part to make your own: the command can be anything that prints a JSON list such as `[{"title": "…", "url": "https://…", "source": "…", "time": "2026-01-19T10:00:00Z"}]`. Only `title` is required, so it works just as well for deploys, tickets or the weather.
 - **`side`**: what the card on the right shows, in order, and how many seconds each page stays. Leave `day` or `news` out of `show` to hide it. While there is news, an empty day is skipped.
+- **`alerts`**: the path of a JSON file that another program of yours keeps, such as `[{"id": "42", "source": "…", "title": "…", "text": "…"}]`. While there is an item in it, the panel shows it over everything, screensaver and video included, with no sound, until you tap **Got it**. Only `title` is required; a new alert needs a new `id`, or the phone takes it for one you have already seen.
 - **`screensaver`**: any HTML file that works on its own. A Glance from Orbit, the panorama of [relance](https://github.com/Lamimwork/relance), gets small adjustments for a phone screen. To show data that changes, add a `command` that prints the page and, in `watch`, the files it depends on: `"command": ["C:/Python312/python.exe", "C:/Users/you/map.py"], "watch": ["C:/Users/you/notes/todo.md"]`. It runs again when one of them changes or the day turns, and a screensaver already open swaps by itself. If the command fails, the file in `page` shows.
 - **`port`**: if you change it, change it in `hook.sh` and `install.ps1` too.
 

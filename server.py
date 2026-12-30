@@ -35,7 +35,7 @@ from winrt.windows.storage.streams import Buffer, InputStreamOptions
 AQUI = Path(__file__).resolve().parent
 DADOS = Path(os.environ["LOCALAPPDATA"]) / "DeskCompanion"
 PADRAO = {"port": 8787, "lang": "en", "todo": {}, "calendars": [], "screensaver": {},
-          "news": [], "side": {}}
+          "news": [], "side": {}, "alerts": ""}
 
 
 def carrega_config():
@@ -506,6 +506,7 @@ class Pedido(BaseHTTPRequestHandler):
         if u.path == "/state":
             return self.responde({"claude": SESSOES.lista(), "midia": MIDIA.agora(), "dia": DIA.estado(),
                                   "noticias": NOTICIAS.estado(), "lado": LADO,
+                                  "avisos": news.avisos(CFG["alerts"]) if CFG["alerts"] else [],
                                   "pagina": PROTETOR.is_file() and (CFG["screensaver"].get("name") or PROTETOR.stem),
                                   "protetor": versao_protetor(),
                                   "versao": (AQUI / "web/index.html").stat().st_mtime_ns // 10**6})
